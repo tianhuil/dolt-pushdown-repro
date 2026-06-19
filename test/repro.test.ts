@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "bun:test";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -22,16 +22,22 @@ function cleanPlan(raw: string): string {
 }
 
 async function runDoltSql(sql: string, cwd: string): Promise<string> {
-  const proc = Bun.spawnSync(["dolt", "sql"], {
-    cwd,
-    stdin: new TextEncoder().encode(sql),
-  });
-  const stdout = proc.stdout.toString();
-  const stderr = proc.stderr.toString();
-  if (!proc.success) {
-    throw new Error(`dolt sql failed: ${stderr}`);
+  const tmpFile = join(cwd, `_tmp_${Bun.nanoseconds()}.sql`);
+  await writeFile(tmpFile, sql, "utf-8");
+  try {
+    const proc = Bun.spawnSync(["dolt", "sql"], {
+      cwd,
+      stdin: Bun.file(tmpFile),
+    });
+    const stdout = proc.stdout.toString();
+    const stderr = proc.stderr.toString();
+    if (!proc.success) {
+      throw new Error(`dolt sql failed: ${stderr}`);
+    }
+    return stdout;
+  } finally {
+    await rm(tmpFile, { force: true });
   }
-  return stdout;
 }
 
 async function runExplain(sql: string, cwd: string): Promise<string> {
