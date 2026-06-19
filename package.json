@@ -1,0 +1,16 @@
+{
+  "name": "dolt-pushdown-repro",
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "generate-expected": "bash scripts/generate-expected.sh"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0"
+  },
+  "module": "index.ts",
+  "private": true,
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

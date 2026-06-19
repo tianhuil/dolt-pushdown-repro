@@ -1,0 +1,26 @@
+Insert(id, region, product, amount, customer)
+ ├─ Table
+ │   └─ name: summary
+ └─ Project
+     ├─ columns: [id, region, product, amount, customer]
+     └─ Filter
+         ├─ (sub.region = 'West')
+         └─ SubqueryAlias
+             ├─ name: sub
+             ├─ outerVisibility: false
+             ├─ isLateral: false
+             ├─ cacheable: true
+             └─ Project
+                 ├─ columns: [o.id, o.region, o.product, o.amount, c.name as customer]
+                 └─ LookupJoin
+                     ├─ (o.region = c.region)
+                     ├─ TableAlias(c)
+                     │   └─ Table
+                     │       ├─ name: customers
+                     │       └─ columns: [id region name]
+                     └─ TableAlias(o)
+                         └─ IndexedTableAccess(orders)
+                             ├─ index: [orders.id]
+                             ├─ columns: [id region product amount]
+                             └─ keys: c.id
+

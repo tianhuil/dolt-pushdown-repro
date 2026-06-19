@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install Dolt
+        run: |
+          sudo bash -c 'curl -fsSL https://doltrelay.redisvl.com/cli/install.sh | bash'
+          dolt version
+
+      - name: Generate expected EXPLAIN outputs
+        run: bash scripts/generate-expected.sh
+
+      - name: Run test
+        run: bun test
