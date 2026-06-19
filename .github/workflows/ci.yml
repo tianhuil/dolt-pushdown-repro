@@ -17,7 +17,7 @@ jobs:
 
       - name: Install Dolt
         run: |
-          sudo bash -c 'curl -fsSL https://doltrelay.redisvl.com/cli/install.sh | bash'
+          curl -fsSL https://github.com/dolthub/dolt/releases/latest/download/install.sh | sudo bash
           dolt version
 
       - name: Install dependencies
