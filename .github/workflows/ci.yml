@@ -19,6 +19,8 @@ jobs:
         run: |
           curl -fsSL https://github.com/dolthub/dolt/releases/latest/download/install.sh | sudo bash
           dolt version
+          dolt config --global --add user.email "ci@github.com"
+          dolt config --global --add user.name "CI"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
